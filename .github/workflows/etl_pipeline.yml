@@ -26,6 +26,12 @@ jobs:
       - name: Run ETL
         run: python src/data_pipeline/etl.py
 
+      - name: Inspect Python paths
+        run: |
+          python -c "import sys; print('\n'.join(sys.path))"
+        env:
+          PYTHONPATH: src
+
       - name: Run tests
         run: python -m pytest
         env:
