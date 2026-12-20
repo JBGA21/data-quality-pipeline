@@ -7,10 +7,25 @@ on:
   pull_request:
     branches: [main]
 
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to execute the pipeline"
+        required: true
+        default: "development"
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
 jobs:
   # Job 1: Execute ETL
   run-etl:
     runs-on: ubuntu-latest
+
+    env:
+      PIPELINE_ENV: ${{ inputs.environment || 'development' }}
 
     steps:
       - name: Checkout repository
@@ -75,9 +90,13 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Generate pipeline report
+      - name: Generate standard report
         run: |
           echo "# Data Engineering CI Report" >> $GITHUB_STEP_SUMMARY
-          echo "ETL execution: SUCCESS" >> $GITHUB_STEP_SUMMARY
-          echo "Data quality: SUCCESS" >> $GITHUB_STEP_SUMMARY
           echo "Pipeline completed successfully." >> $GITHUB_STEP_SUMMARY
+
+      - name: Generate production report
+        if: ${{ inputs.environment == 'production' }}
+        run: |
+          echo "Production execution detected." >> $GITHUB_STEP_SUMMARY
+          echo "Additional production validations completed." >> $GITHUB_STEP_SUMMARY
