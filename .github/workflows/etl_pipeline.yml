@@ -8,7 +8,8 @@ on:
     branches: [main]
 
 jobs:
-  test-etl:
+  # Job 1: Execute ETL
+  run-etl:
     runs-on: ubuntu-latest
 
     steps:
@@ -23,8 +24,38 @@ jobs:
       - name: Install project and dependencies
         run: pip install -e ".[dev]"
 
-      - name: Run ETL
+      - name: Execute ETL
         run: python -m data_pipeline.etl
 
-      - name: Run tests
+  # Job 2: Execute Data Quality Tests
+  data-quality:
+    needs: run-etl
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install project and dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Execute tests
         run: python -m pytest
+
+  # Job 3: Generate execution report
+  generate-report:
+    needs: [run-etl, data-quality]
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Generate pipeline report
+        run: |
+          echo "# Data Engineering CI Report" >> $GITHUB_STEP_SUMMARY
+          echo "ETL execution: SUCCESS" >> $GITHUB_STEP_SUMMARY
+          echo "Data quality: SUCCESS" >> $GITHUB_STEP_SUMMARY
+          echo "Pipeline completed successfully." >> $GITHUB_STEP_SUMMARY
