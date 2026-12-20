@@ -1,4 +1,4 @@
-from src.etl import transform_data
+from data_pipeline.etl import transform_data
 
 def test_customer_count():
     df = transform_data()

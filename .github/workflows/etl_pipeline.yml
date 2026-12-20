@@ -24,7 +24,9 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Run ETL
-        run: python src/etl.py
+        run: python src/data_pipeline/etl.py
 
       - name: Run tests
-        run: pytest
+        run: python -m pytest
+        env:
+          PYTHONPATH: src
