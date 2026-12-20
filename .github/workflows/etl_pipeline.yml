@@ -20,19 +20,11 @@ jobs:
         with:
           python-version: "3.11"
 
-      - name: Install dependencies
-        run: pip install -r requirements.txt
+      - name: Install project and dependencies
+        run: pip install -e ".[dev]"
 
       - name: Run ETL
-        run: python src/data_pipeline/etl.py
-
-      - name: Inspect Python paths
-        run: |
-          python -c "import sys; print('\n'.join(sys.path))"
-        env:
-          PYTHONPATH: src
+        run: python -m data_pipeline.etl
 
       - name: Run tests
         run: python -m pytest
-        env:
-          PYTHONPATH: src
