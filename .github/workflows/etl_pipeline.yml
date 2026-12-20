@@ -46,9 +46,32 @@ jobs:
       - name: Execute tests
         run: python -m pytest
 
-  # Job 3: Generate execution report
-  generate-report:
+  # Job 3: Configuration Check
+  configuration-check:
     needs: [run-etl, data-quality]
+    runs-on: ubuntu-latest
+
+    env:
+      PIPELINE_ENV: ${{ vars.PIPELINE_ENV }}
+      API_TOKEN: ${{ secrets.DEMO_API_TOKEN }}
+
+    steps:
+      - name: Display pipeline environment
+        run: |
+          echo "Environment: $PIPELINE_ENV"
+
+      - name: Validate API credentials
+        run: |
+          if [ -z "$API_TOKEN" ]; then
+            echo "API token is missing"
+            exit 1
+          else
+            echo "API token is configured successfully"
+          fi
+
+  # Job 4: Generate execution report
+  generate-report:
+    needs: [run-etl, data-quality, configuration-check]
     runs-on: ubuntu-latest
 
     steps:
