@@ -1,6 +1,8 @@
 import pandas as pd
+from pathlib import Path
 
 def transform_data():
+
     data = {
         "customer_id": [1, 2, 3],
         "name": ["John", "Maria", "Peter"],
@@ -17,7 +19,12 @@ def transform_data():
     return df
 
 if __name__ == "__main__":
+
     df = transform_data()
 
-    print("ETL executed successfully!")
-    print(df)
+    output_dir = Path("output")
+    output_dir.mkdir(exist_ok=True)
+
+    df.to_csv(output_dir / "customers.csv", index=False)
+
+    print("ETL completed successfully")
