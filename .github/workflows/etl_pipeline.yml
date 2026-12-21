@@ -49,9 +49,11 @@ jobs:
         with:
           name: etl-output
           path: output/customers.csv
+          if-no-files-found: error
 
   # Job 2: Execute Data Quality Tests
   data-quality:
+    needs: run-etl
     runs-on: ubuntu-latest
 
     steps:
